@@ -11,7 +11,7 @@ const int HEIGHT = 240;
 int main() {
     stdio_init_all();
 
-    // Turn off the bright onboard RGB LED (pins 26, 27, 28 are active-low)
+    // Turn off the bright onboard RGB LED (GP26, GP27, GP28 are active-low)
     for (uint pin : {26, 27, 28}) {
         gpio_init(pin);
         gpio_set_dir(pin, GPIO_OUT);
@@ -19,6 +19,7 @@ int main() {
     }
 
     // Explicit SPI pins for Pimoroni Pico Display Pack 2.8"
+    // {spi_inst, cs, sck, mosi, miso, dc, bl}
     SPIPins display_pins = {
         spi0,
         17,         // CS
@@ -26,14 +27,19 @@ int main() {
         19,         // MOSI
         PIN_UNUSED, // MISO
         16,         // DC
-        20          // BL (Backlight)
+        PIN_UNUSED  // Manage BL manually on GP20 below
     };
 
-    // Instantiate inside main() so RP2350 clocks/GPIOs are ready
-    ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, display_pins);
-    PicoGraphics_PenRGB565 graphics(st7789.width, st7789.height, nullptr);
+    // Allocate the 320x240 RGB565 framebuffer
+    uint16_t* framebuffer = new uint16_t[WIDTH * HEIGHT];
 
-    st7789.set_backlight(255);
+    ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, display_pins);
+    PicoGraphics_PenRGB565 graphics(st7789.width, st7789.height, framebuffer);
+
+    // Enable the AP2502 backlight driver on GP20 directly
+    gpio_init(20);
+    gpio_set_dir(20, GPIO_OUT);
+    gpio_put(20, 1);
 
     // Define colours
     Pen BG     = graphics.create_pen(20, 24, 36);
