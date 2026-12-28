@@ -22,7 +22,7 @@ jobs:
         run: |
           git clone --depth 1 --branch master https://github.com/raspberrypi/pico-sdk.git  $RUNNER_TEMP/pico-sdk
           cd $RUNNER_TEMP/pico-sdk && git submodule update --init --depth 1
-          git clone --depth 1 --branch master https://github.com/pimoroni/pimoroni-pico.git $RUNNER_TEMP/pimoroni-pico
+          git clone --depth 1 --branch main https://github.com/pimoroni/pimoroni-pico.git $RUNNER_TEMP/pimoroni-pico
 
       - name: Configure and Build
         env:
