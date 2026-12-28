@@ -11,7 +11,7 @@ const int HEIGHT = 240;
 int main() {
     stdio_init_all();
 
-    // Turn off the bright onboard RGB LED (GP26, GP27, GP28 are active-low)
+    // Turn off the onboard RGB LED (GP26, GP27, GP28 are active-low)
     for (uint pin : {26, 27, 28}) {
         gpio_init(pin);
         gpio_set_dir(pin, GPIO_OUT);
@@ -27,19 +27,16 @@ int main() {
         19,         // MOSI
         PIN_UNUSED, // MISO
         16,         // DC
-        PIN_UNUSED  // Manage BL manually on GP20 below
+        20          // BL (Backlight)
     };
 
-    // Allocate the 320x240 RGB565 framebuffer
+    // Allocate 320x240 RGB565 framebuffer
     uint16_t* framebuffer = new uint16_t[WIDTH * HEIGHT];
 
     ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, display_pins);
     PicoGraphics_PenRGB565 graphics(st7789.width, st7789.height, framebuffer);
 
-    // Enable the AP2502 backlight driver on GP20 directly
-    gpio_init(20);
-    gpio_set_dir(20, GPIO_OUT);
-    gpio_put(20, 1);
+    st7789.set_backlight(255);
 
     // Define colours
     Pen BG     = graphics.create_pen(20, 24, 36);

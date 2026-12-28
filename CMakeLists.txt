@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.13)
 
-# Target the Raspberry Pi Pico 2 W (RP2350)
 set(PICO_BOARD pico2_w)
 set(PICO_PLATFORM rp2350)
 
@@ -15,7 +14,6 @@ pico_sdk_init()
 
 add_executable(${PROJECT_NAME} main.cpp)
 
-# Include Pimoroni ST7789 and PicoGraphics drivers
 include(common/pimoroni_bus)
 include(drivers/st7789/st7789)
 include(libraries/pico_graphics/pico_graphics)
@@ -30,5 +28,4 @@ target_link_libraries(${PROJECT_NAME}
     pico_graphics
 )
 
-# Generate .uf2 firmware file
 pico_add_extra_outputs(${PROJECT_NAME})
