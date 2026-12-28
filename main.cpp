@@ -4,16 +4,29 @@
 
 using namespace pimoroni;
 
-// Pico Display 2.8" is 320x240
 const int WIDTH = 320;
 const int HEIGHT = 240;
 
-// Initialize ST7789 on SPI0 with Pimoroni Display Pack pins
-ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, get_spi_pins(BG_SPI_FRONT));
+// Explicit SPI pins for Pimoroni Pico Display Pack 2.8"
+// {spi_inst, cs, sck, mosi, miso, dc, bl}
+SPIPins display_pins = {
+    spi0,
+    17,         // CS
+    18,         // SCK
+    19,         // MOSI
+    PIN_UNUSED, // MISO
+    16,         // DC
+    20          // BL (Backlight)
+};
+
+ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, display_pins);
 PicoGraphics_PenRGB565 graphics(st7789.width, st7789.height, nullptr);
 
 int main() {
     stdio_init_all();
+
+    // Small delay to let the display controller power up cleanly
+    sleep_ms(100);
     st7789.set_backlight(255);
 
     // Define colours
@@ -41,7 +54,7 @@ int main() {
 
     graphics.set_pen(PINK);
     graphics.line(Point(20, 200), Point(300, 200));
-    graphics.rectangle(Rect(10, 10, WIDTH - 20, HEIGHT - 20)); // Outer frame
+    graphics.rectangle(Rect(10, 10, WIDTH - 20, HEIGHT - 20));
 
     // Push framebuffer to display
     st7789.update(&graphics);
