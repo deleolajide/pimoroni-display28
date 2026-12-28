@@ -1,4 +1,5 @@
 #include "pico/stdlib.h"
+#include "hardware/gpio.h"
 #include "drivers/st7789/st7789.hpp"
 #include "libraries/pico_graphics/pico_graphics.hpp"
 
@@ -7,26 +8,31 @@ using namespace pimoroni;
 const int WIDTH = 320;
 const int HEIGHT = 240;
 
-// Explicit SPI pins for Pimoroni Pico Display Pack 2.8"
-// {spi_inst, cs, sck, mosi, miso, dc, bl}
-SPIPins display_pins = {
-    spi0,
-    17,         // CS
-    18,         // SCK
-    19,         // MOSI
-    PIN_UNUSED, // MISO
-    16,         // DC
-    20          // BL (Backlight)
-};
-
-ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, display_pins);
-PicoGraphics_PenRGB565 graphics(st7789.width, st7789.height, nullptr);
-
 int main() {
     stdio_init_all();
 
-    // Small delay to let the display controller power up cleanly
-    sleep_ms(100);
+    // Turn off the bright onboard RGB LED (pins 26, 27, 28 are active-low)
+    for (uint pin : {26, 27, 28}) {
+        gpio_init(pin);
+        gpio_set_dir(pin, GPIO_OUT);
+        gpio_put(pin, 1);
+    }
+
+    // Explicit SPI pins for Pimoroni Pico Display Pack 2.8"
+    SPIPins display_pins = {
+        spi0,
+        17,         // CS
+        18,         // SCK
+        19,         // MOSI
+        PIN_UNUSED, // MISO
+        16,         // DC
+        20          // BL (Backlight)
+    };
+
+    // Instantiate inside main() so RP2350 clocks/GPIOs are ready
+    ST7789 st7789(WIDTH, HEIGHT, ROTATE_0, false, display_pins);
+    PicoGraphics_PenRGB565 graphics(st7789.width, st7789.height, nullptr);
+
     st7789.set_backlight(255);
 
     // Define colours
