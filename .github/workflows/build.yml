@@ -1,0 +1,40 @@
+name: Build Pico 2 W Firmware
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM Toolchain & CMake
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential libstdc++-arm-none-eabi-newlib python3
+
+      - name: Clone Pico SDK & Pimoroni Pico
+        run: |
+          git clone --depth 1 --branch master https://github.com $RUNNER_TEMP/pico-sdk
+          cd $RUNNER_TEMP/pico-sdk && git submodule update --init --depth 1
+          git clone --depth 1 --branch main https://github.com/pimoroni/pimoroni-pico.git $RUNNER_TEMP/pimoroni-pico
+
+      - name: Configure and Build
+        env:
+          PICO_SDK_PATH: ${{ runner.temp }}/pico-sdk
+          PIMORONI_PICO_PATH: ${{ runner.temp }}/pimoroni-pico
+        run: |
+          mkdir build && cd build
+          cmake ..
+          make -j$(nproc)
+
+      - name: Upload UF2 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pico2w-display28-firmware
+          path: build/*.uf2
